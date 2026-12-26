@@ -279,4 +279,78 @@ const statementData = [{"zh":"我","en":"I","kk":"/aɪ/"},{"zh":"喜欢","en":"l
 |想要|want|wants|wanted|wanting|wanted|
 |想要|want|wants|wanted|wanting|wanted|`);
   });
+
+  it('readStatements supports ascii/digits in zh, slashes in zh, and punctuation in en', () => {
+    expect(
+      parseTxtToPage(`
+中文 英文 K.K.音标
+do 过去式 did /dɪd/
+A 比 B 是更重要的 A is more important than B /e/ /ɪz/ /mɔr/ /ɪm'pɔrtnt/ /ðæn/ /bi/
+be(ed 形式) been /bɪn/
+早上 8 点 8 a.m /et/ /e/ /ɛm/
+说英语的 English-speaking /ˈɪŋɡlɪʃ/ /'spikɪŋ/
+我不知道 I don’t know. /aɪ/ /dont/ /no/
+他们/她们/它们 them /ðəm/
+和你的父母一起在晚上去外面 to go out at night /tə/ / ɡ o/ /aʊt/ /ət/ /naɪt/
+`),
+    ).toBe(`<script setup>
+const statementData = [{"zh":"do 过去式","en":"did","kk":"/dɪd/"},{"zh":"A 比 B 是更重要的","en":"A is more important than B","kk":"/e/ /ɪz/ /mɔr/ /ɪm'pɔrtnt/ /ðæn/ /bi/"},{"zh":"be(ed 形式)","en":"been","kk":"/bɪn/"},{"zh":"早上 8 点","en":"8 a.m","kk":"/et/ /e/ /ɛm/"},{"zh":"说英语的","en":"English-speaking","kk":"/ˈɪŋɡlɪʃ/ /'spikɪŋ/"},{"zh":"我不知道","en":"I don’t know.","kk":"/aɪ/ /dont/ /no/"},{"zh":"他们/她们/它们","en":"them","kk":"/ðəm/"},{"zh":"和你的父母一起在晚上去外面","en":"to go out at night","kk":"/tə/ / ɡ o/ /aʊt/ /ət/ /naɪt/"}]
+</script>
+
+<StatementGroup :data="statementData" />`);
+  });
+
+  it('readStatements merges statement split across page break', () => {
+    expect(
+      parseTxtToPage(`
+中文 英文 K.K.音标
+我们一直在等快递 we have been waiting for the /wi/ /hæv/ /bɪn/ /'wetɪŋ/ /fɚ/ /ðə/
+----------------
+6
+delivery /dɪˈlɪvəri/
+下午 afternoon /æftɚ'nun/
+`),
+    ).toBe(`<script setup>
+const statementData = [{"zh":"我们一直在等快递","en":"we have been waiting for the delivery","kk":"/wi/ /hæv/ /bɪn/ /'wetɪŋ/ /fɚ/ /ðə/ /dɪˈlɪvəri/"},{"zh":"下午","en":"afternoon","kk":"/æftɚ'nun/"}]
+</script>
+
+<StatementGroup :data="statementData" />`);
+  });
+
+  it('strips garbled cover title and preserves homework section after table', () => {
+    expect(
+      parseTxtToPage(`儘衇蝠騕眧駘
+관㕈熝㳔蝠騕
+(睘  騦)
+----------------
+1
+Hello 你好，我是星荣。
+中文 英文 K.K.音标
+我 I /aɪ/
+中文 原形 第三人称单数 过去式
+想要 want wants wanted
+喜欢 like likes liked
+绿▣뀨
+1. 她不再跳舞了。
+答案
+1. She doesn't dance anymore.
+`),
+    ).toBe(`Hello 你好，我是星荣。
+<script setup>
+const statementData = [{"zh":"我","en":"I","kk":"/aɪ/"}]
+</script>
+
+<StatementGroup :data="statementData" />
+
+|中文|原形|第三人称单数|过去式|
+|-|-|-|-|
+|想要|want|wants|wanted|
+|喜欢|like|likes|liked|
+
+## 练习题
+
+1. 她不再跳舞了。
+答案
+1. She doesn't dance anymore.`);
+  });
 });

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress';
 
-import { getSources } from '../scripts/utils';
+import { getCourses } from '../scripts/utils';
 
 export default defineConfig({
   base: '/learn-english-from-xinrong',
@@ -24,7 +24,7 @@ export default defineConfig({
           text: 'Courses',
           base: '/courses/',
           items: (function () {
-            return getSources().map((item) => ({
+            return getCourses().map((item) => ({
               text: item.name,
               link: item.name.toLowerCase(),
             }));

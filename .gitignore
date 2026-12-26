@@ -1,5 +1,7 @@
+.DS_Store
 .idea
 .vitepress/cache
 .vitepress/dist
-courses
+courses/*.txt
 node_modules
+sources

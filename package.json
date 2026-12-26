@@ -5,7 +5,7 @@
   "scripts": {
     "start": "npm run dev",
     "dev": "vitepress dev .",
-    "build": "npm run gen:pages && vitepress build .",
+    "build": "vitepress build .",
     "gen:pages": "node --loader ts-node/esm scripts/generate-course-pages.ts",
     "test": "vitest"
   },
